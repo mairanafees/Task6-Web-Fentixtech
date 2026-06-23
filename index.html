@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Startup - Bootstrap 5 Landing Page</title>
+  <meta name="description" content="Startup - build a website online using the Bootstrap builder. A clean, responsive landing page built with Bootstrap 5." />
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <!-- Google Font: Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Minimal custom CSS (only what Bootstrap utilities can't express) -->
+  <style>
+    :root {
+      --bs-primary: #615cfd;
+      --bs-primary-rgb: 97, 92, 253;
+    }
+    /* Slightly reduce global scale to correct 'zoomed in' feel (~10%) */
+    html { font-size: 90%; }
+    body { font-family: 'Poppins', sans-serif; color: #2c2c2c; }
+    h1, h2, h3, h4, h5, h6 { font-weight: 600; }
+
+    /* Brand color helpers */
+    .text-brand { color: #615cfd !important; }
+    .bg-brand { background-color: #615cfd !important; }
+    .btn-brand { background-color: #615cfd; border-color: #615cfd; color: #fff; }
+    .btn-brand:hover { background-color: #4a45e0; border-color: #4a45e0; color: #fff; }
+
+    /* Navbar */
+    .navbar-dark-custom { background-color: #1f1f24; }
+    .navbar-dark-custom .navbar-brand { color: #fff !important; }
+    .navbar .nav-link { color: #fff !important; font-weight: 500; }
+    .navbar .nav-link:hover { color: #615cfd !important; }
+    .say-hello { color: #fff; font-weight: 600; text-decoration: none; border-bottom: 2px solid #615cfd; padding-bottom: 4px; }
+    .say-hello:hover { color: #615cfd; }
+
+    /* Navbar: slightly reduce padding to match reference height */
+    .navbar { padding-top: .45rem; padding-bottom: .45rem; }
+    /* Preview bar (fixed) */
+    .preview-bar {
+      position: fixed; top: 0; left: 0; right: 0; height: 52px; line-height: 52px;
+      background: #2f2f2f; z-index: 1100; display: flex; align-items: center;
+      justify-content: space-between; padding-left: 18px; padding-right: 18px;
+    }
+    .preview-bar .preview-controls .btn { color: #fff; }
+    .preview-bar .preview-controls .btn:hover { color: #e8e8e8; }
+    .preview-bar .preview-logo i { color: #615cfd; }
+    .preview-bar .preview-controls .btn.active { color: #615cfd; background: rgba(97,92,253,0.08); border-radius: .35rem; }
+    .preview-bar .preview-controls i.favorited { color: #ff6b6b; }
+
+    /* Ensure main navbar sits below preview bar when sticky */
+    .navbar.sticky-top { top: 52px; z-index: 1090; }
+
+    /* Push page content down so nothing overlaps the fixed preview bar */
+    body { padding-top: 52px; }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      background: url('images/hero-bg.png') center/cover no-repeat;
+      min-height: 75vh; /* reduced hero height */
+    }
+    .hero::before {
+      content: "";
+      position: absolute; inset: 0;
+      background: linear-gradient(90deg, rgba(31,31,36,.85), rgba(97,92,253,.45));
+    }
+    .hero > .container { position: relative; z-index: 2; }
+    .hero h1 { font-size: clamp(1.75rem, 4.2vw, 2.6rem); font-weight: 700; line-height: 1.2; margin-bottom: .75rem; }
+
+    /* Service cards */
+    .service-card { border: 1px solid #ececec; transition: box-shadow .25s ease, transform .25s ease; padding: 1.25rem !important; }
+    .service-card:hover { box-shadow: 0 1rem 2.5rem rgba(0,0,0,.08); transform: translateY(-6px); }
+    .service-card i { font-size: 1.6rem; color: #615cfd; }
+    .service-card h3 { font-size: 1rem; }
+
+    /* About */
+    .about-section { background-color: #1f1f24; color: #fff; }
+    .about-section .about-img { object-fit: cover; height: 100%; min-height: 360px; }
+
+    /* Portfolio */
+    .work-item { position: relative; overflow: hidden; border-radius: .25rem; }
+    /* Reduce portfolio image heights so cards are less oversized */
+    .work-item img { width: 100%; height: 240px; object-fit: cover; transition: transform .4s ease; }
+    .work-item:hover img { transform: scale(1.07); }
+    .work-item .work-overlay {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      flex-direction: column; text-align: center; color: #fff;
+      background: rgba(97,92,253,.85); opacity: 0; transition: opacity .3s ease;
+    }
+    .work-item:hover .work-overlay { opacity: 1; }
+
+    /* How we work */
+    .play-btn {
+      width: 54px; height: 54px; border-radius: 50%; background: #615cfd; color: #fff;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 1.15rem;
+      text-decoration: none; transition: background .25s ease;
+    }
+    .play-btn:hover { background: #4a45e0; color: #fff; }
+    .work-img { object-fit: cover; height: auto; min-height: 320px; width: 100%; }
+
+    /* Team */
+    .team-card img { width: 100%; aspect-ratio: 1/1.05; object-fit: cover; border-radius: .25rem; max-height: 220px; }
+    .team-card h3 { font-size: 0.95rem; }
+
+    /* Testimonial */
+    .testimonial {
+      position: relative;
+      background: url('images/testimonial-bg.png') center/cover no-repeat fixed;
+      padding-top: 2rem; padding-bottom: 2rem;
+    }
+    .testimonial::before { content:""; position:absolute; inset:0; background: rgba(31,31,36,.7); }
+    .testimonial > .container { position: relative; z-index: 2; padding-top: 1rem; padding-bottom: 1rem; }
+
+    /* Contact */
+    .contact-input { border-radius: 50rem; padding: .9rem 1.5rem; }
+    textarea.contact-input { border-radius: 1.25rem; }
+
+    /* Footer */
+    .footer { background-color: #1f1f24; color: #cfcfd6; padding-top: 1.25rem; }
+    .footer a { color: #cfcfd6; text-decoration: none; }
+    .footer a:hover { color: #615cfd; }
+    .social-circle {
+      width: 42px; height: 42px; border: 1px solid #4a4a52; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center; color: #fff;
+      transition: all .25s ease;
+    }
+    .social-circle:hover { background: #615cfd; border-color: #615cfd; color: #fff; }
+
+    .logo-mark { color: #615cfd; transform: skewX(-12deg); display: inline-block; }
+
+    /* Global spacing tweaks: reduce utility sizes to tighten layout (affects many sections) */
+    .py-5 { padding-top: 2.25rem !important; padding-bottom: 2.25rem !important; }
+    .my-md-5 { margin-top: 1.5rem !important; margin-bottom: 1.5rem !important; }
+    .pt-5 { padding-top: 1.5rem !important; }
+    .pb-5 { padding-bottom: 1.5rem !important; }
+
+    /* Narrow container slightly to match original template width */
+    .container { max-width: 1100px; }
+
+    /* Adjust bootstrap display classes to align typography scale */
+    .display-6 { font-size: 1.5rem; }
+    .display-5 { font-size: 1.9rem; }
+
+    /* Responsive adjustments for smaller screens */
+    @media (max-width: 991.98px) {
+      .work-item img { height: 180px; }
+      .about-section .about-img { min-height: 260px; }
+      .work-img { min-height: 220px; }
+      .team-card img { max-height: 180px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============ COLORLIB PREVIEW SWITCHER BAR ============ -->
+  <div id="previewBar" class="preview-bar d-flex align-items-center justify-content-between px-3">
+    <div class="d-flex align-items-center gap-2">
+      <span class="preview-logo d-flex align-items-center gap-2">
+        <i class="bi bi-bootstrap-fill text-white" style="font-size:1.15rem;"></i>
+        <span class="text-white fw-semibold">Colorlib</span>
+      </span>
+      <span class="text-white fw-bold ms-2">STARTUP2</span>
+    </div>
+
+    <div class="d-flex align-items-center gap-2 preview-controls">
+      <button class="btn btn-link text-white p-2" title="Desktop"><i class="bi bi-display" aria-hidden="true"></i></button>
+      <button class="btn btn-link text-white p-2" title="Laptop"><i class="bi bi-laptop" aria-hidden="true"></i></button>
+      <button class="btn btn-link text-white p-2" title="Tablet"><i class="bi bi-tablet" aria-hidden="true"></i></button>
+      <button class="btn btn-link text-white p-2" title="Mobile"><i class="bi bi-phone" aria-hidden="true"></i></button>
+      <button class="btn btn-link text-white p-2" title="Favorite"><i class="bi bi-heart" aria-hidden="true"></i></button>
+      <button class="btn btn-success btn-sm d-flex align-items-center gap-1" title="Buy">
+        <i class="bi bi-cart3"></i>
+        <small class="fw-semibold">Buy</small>
+      </button>
+      <button id="preview-close" class="btn btn-link text-white p-2 ms-1" title="Close"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    </div>
+  </div>
+
+
+  <!-- Preview wrapper: device preview will resize this element -->
+  <div id="previewWrapper">
+
+  <!-- ============ NAVBAR ============ -->
+  <nav class="navbar navbar-expand-lg navbar-dark-custom sticky-top py-3">
+    <div class="container">
+      <a class="navbar-brand fw-bold fs-3 d-flex align-items-center gap-2" href="#">
+        <span class="logo-mark"><i class="bi bi-slash-lg"></i></span>
+        Startup
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+        aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-2">
+          <li class="nav-item"><a class="nav-link active" href="#home">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#services">Services</a></li>
+          <li class="nav-item"><a class="nav-link" href="#portfolio">Portfolio</a></li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Pages</a>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="#about">About</a></li>
+              <li><a class="dropdown-item" href="#team">Team</a></li>
+              <li><a class="dropdown-item" href="#portfolio">Portfolio</a></li>
+            </ul>
+          </li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Blog</a>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="#">Blog Grid</a></li>
+              <li><a class="dropdown-item" href="#">Blog Single</a></li>
+            </ul>
+          </li>
+          <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+        </ul>
+        <a class="say-hello" href="#contact">Say Hello</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ============ HERO ============ -->
+  <header id="home" class="hero d-flex align-items-center">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-8">
+          <h1 class="text-white mb-4">Startup you can build a website online using the Bootstrap builder.</h1>
+          <a href="#portfolio" class="btn btn-brand btn-lg rounded-pill px-4">Visit Our Works</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ SERVICES ============ -->
+  <section id="services" class="py-5 my-md-5">
+    <div class="container">
+      <div class="text-center mb-5">
+        <p class="text-brand fw-semibold mb-2">Services</p>
+        <h2 class="fw-bold display-6 mx-auto" style="max-width: 720px;">With more than 20 years of experience we can deliver the best product design.</h2>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-md-6 col-lg-4">
+          <div class="service-card text-center rounded-3 p-4 p-lg-5 h-100">
+            <i class="bi bi-stack mb-3"></i>
+            <h3 class="h4 mb-3">Graphic design</h3>
+            <p class="text-secondary mb-0">Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="service-card text-center rounded-3 p-4 p-lg-5 h-100">
+            <i class="bi bi-pencil-square mb-3"></i>
+            <h3 class="h4 mb-3">Web design</h3>
+            <p class="text-secondary mb-0">Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="service-card text-center rounded-3 p-4 p-lg-5 h-100">
+            <i class="bi bi-box mb-3"></i>
+            <h3 class="h4 mb-3">Mobile app</h3>
+            <p class="text-secondary mb-0">Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ABOUT / EMPOWERING ============ -->
+  <section id="about" class="about-section">
+    <div class="container-fluid p-0">
+      <div class="row g-0 align-items-stretch">
+        <div class="col-lg-6">
+          <img src="images/about.png" alt="Team member working on a laptop" class="about-img w-100" />
+        </div>
+        <div class="col-lg-6 d-flex align-items-center">
+          <div class="p-4 p-lg-5">
+            <p class="fw-semibold mb-2">About Us</p>
+            <h2 class="fw-bold display-6 mb-4">Empowering individuals</h2>
+            <p class="text-white-50 mb-3">Efficiently unleash cross-media tour function information without cross action media value. Quickly maximize timely deliverables for real-time schemas.</p>
+            <p class="text-white-50 mb-4">&ldquo;Function information without cross action media value.</p>
+            <a href="#contact" class="btn btn-brand btn-lg rounded-pill px-4">About Us</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PORTFOLIO / FEATURED WORKS ============ -->
+  <section id="portfolio" class="py-5 my-md-5">
+    <div class="container">
+      <div class="text-center mb-5">
+        <p class="text-brand fw-semibold mb-2">Featured Works</p>
+        <h2 class="fw-bold display-6 mb-3">Featured Works</h2>
+        <p class="text-secondary mx-auto" style="max-width: 560px;">Tour function information without cross action media value quickly maximize timely deliverables.</p>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <div class="work-item h-100">
+            <img src="images/work-1.png" alt="Mobile payment app project" />
+            <div class="work-overlay">
+              <h3 class="h4 mb-1">Colorlib Mobile App</h3>
+              <span class="small">Mobile / UI Design</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="work-item h-100">
+            <img src="images/work-2.png" alt="Travel tablet website project" />
+            <div class="work-overlay">
+              <h3 class="h4 mb-1">Colorlib Mobile App</h3>
+              <span class="small">Web Design</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="work-item">
+            <img src="images/work-3.png" alt="Branding USB drive project" />
+            <div class="work-overlay">
+              <h3 class="h4 mb-1">Colorlib Mobile App</h3>
+              <span class="small">Branding</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="work-item">
+            <img src="images/work-4.png" alt="Event seating project" />
+            <div class="work-overlay">
+              <h3 class="h4 mb-1">Colorlib Mobile App</h3>
+              <span class="small">Photography</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="work-item">
+            <img src="images/work-5.png" alt="Office workspace project" />
+            <div class="work-overlay">
+              <h3 class="h4 mb-1">Colorlib Mobile App</h3>
+              <span class="small">Interior</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HOW WE WORK ============ -->
+  <section class="py-0">
+    <div class="container-fluid p-0">
+      <div class="row g-0 align-items-stretch">
+        <div class="col-lg-6 d-flex align-items-center order-2 order-lg-1">
+          <div class="p-4 p-lg-5 mx-auto" style="max-width: 540px;">
+            <h2 class="fw-bold display-6 mb-4">How we work</h2>
+            <p class="fw-semibold mb-3">&ldquo;Function information without cross action media value.</p>
+            <p class="text-secondary mb-4">Efficiently unleash cross-media tour function information without cross action media value. Quickly maximize timely deliverables for real-time schemas.</p>
+            <div class="d-flex align-items-center gap-3">
+              <a href="#" class="play-btn" aria-label="Watch video"><i class="bi bi-play-fill"></i></a>
+              <span class="fw-semibold">Watch Video</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6 order-1 order-lg-2">
+          <img src="images/vr.png" alt="Woman using a virtual reality headset" class="work-img" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TEAM ============ -->
+  <section id="team" class="py-5 my-md-5">
+    <div class="container">
+      <div class="text-center mb-5">
+        <p class="text-brand fw-semibold mb-2">Our Team</p>
+        <h2 class="fw-bold display-6">Our Creative Team</h2>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-6 col-lg-3">
+          <div class="team-card text-center">
+            <img src="images/team-1.png" alt="Portrait of Brandon Yeald" class="mb-3" />
+            <h3 class="h5 mb-1">Brandon Yeald</h3>
+            <p class="text-secondary mb-0">Founder &amp; CEO</p>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="team-card text-center">
+            <img src="images/team-2.png" alt="Portrait of Calvin Anderson" class="mb-3" />
+            <h3 class="h5 mb-1">Calvin Anderson</h3>
+            <p class="text-secondary mb-0">Graphics Designer</p>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="team-card text-center">
+            <img src="images/team-3.png" alt="Portrait of Roman Solo" class="mb-3" />
+            <h3 class="h5 mb-1">Roman Solo</h3>
+            <p class="text-secondary mb-0">Wordpress Developer</p>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="team-card text-center">
+            <img src="images/team-4.png" alt="Portrait of Yeald Kin" class="mb-3" />
+            <h3 class="h5 mb-1">Yeald Kin</h3>
+            <p class="text-secondary mb-0">Software Engineer</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TESTIMONIAL ============ -->
+  <section class="testimonial py-5">
+    <div class="container py-5">
+      <div class="row justify-content-center">
+        <div class="col-lg-9 text-center text-white">
+          <i class="bi bi-quote display-3 text-white-50"></i>
+          <p class="fs-5 mb-4">Donec imperdiet congue orci consequat mattis. Donec rutrum porttitor sollicitudin. Pellentesque id dolor tempor sapien feugiat ultrices nec sed neque. Fusce ac mattis nulla. Morbi eget ornare dui.</p>
+          <img src="images/avatar.png" alt="Robert Thomson" class="rounded-circle mb-3" width="72" height="72" style="object-fit: cover;" />
+          <h3 class="h5 mb-1">Robert Thomson</h3>
+          <p class="text-white-50 mb-0">Business Owner</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONTACT ============ -->
+  <section id="contact" class="py-5 my-md-5">
+    <div class="container">
+      <div class="text-center mb-5">
+        <h2 class="fw-bold display-5 mb-3">Get in Touch</h2>
+        <p class="text-secondary mx-auto" style="max-width: 560px;">Tour function information without cross action media value quickly maximize timely deliverables.</p>
+      </div>
+
+      <div class="row justify-content-center">
+        <div class="col-lg-9">
+          <form>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="name" class="visually-hidden">Your Name</label>
+                <input type="text" id="name" class="form-control contact-input" placeholder="Your Name" />
+              </div>
+              <div class="col-md-6">
+                <label for="email" class="visually-hidden">Email</label>
+                <input type="email" id="email" class="form-control contact-input" placeholder="Email" />
+              </div>
+              <div class="col-12">
+                <label for="message" class="visually-hidden">Message</label>
+                <textarea id="message" rows="6" class="form-control contact-input" placeholder="Message"></textarea>
+              </div>
+              <div class="col-12">
+                <button type="submit" class="btn btn-brand btn-lg w-100 rounded-pill py-3">Send Message</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer pt-5">
+    <div class="container">
+      <div class="row align-items-center gy-4 pb-4">
+        <div class="col-lg-3">
+          <a class="navbar-brand text-white fw-bold fs-3 d-flex align-items-center gap-2" href="#">
+            <span class="logo-mark"><i class="bi bi-slash-lg"></i></span>
+            Startup
+          </a>
+        </div>
+        <div class="col-lg-6">
+          <ul class="nav justify-content-center gap-lg-3">
+            <li class="nav-item"><a class="nav-link px-2" href="#about">About</a></li>
+            <li class="nav-item"><a class="nav-link px-2" href="#services">Services</a></li>
+            <li class="nav-item"><a class="nav-link px-2" href="#portfolio">Portfolio</a></li>
+            <li class="nav-item"><a class="nav-link px-2" href="#">Pages</a></li>
+            <li class="nav-item"><a class="nav-link px-2" href="#">Blog</a></li>
+            <li class="nav-item"><a class="nav-link px-2" href="#contact">Contact</a></li>
+          </ul>
+        </div>
+        <div class="col-lg-3">
+          <div class="d-flex justify-content-lg-end justify-content-center gap-2">
+            <a href="#" class="social-circle" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+            <a href="#" class="social-circle" aria-label="Twitter"><i class="bi bi-twitter"></i></a>
+            <a href="#" class="social-circle" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+            <a href="#" class="social-circle" aria-label="Google"><i class="bi bi-google"></i></a>
+          </div>
+        </div>
+      </div>
+      <hr class="border-secondary" />
+      <p class="text-center text-secondary py-3 mb-0 small">
+        Copyright &copy;2026 All rights reserved | This template is made with
+        <i class="bi bi-heart-fill text-brand"></i> by <a href="#" class="text-brand">Colorlib</a>
+      </p>
+    </div>
+  </footer>
+
+  </div><!-- /#previewWrapper -->
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Close preview bar when clicking close button
+    document.addEventListener('DOMContentLoaded', function () {
+      var wrapper = document.getElementById('previewWrapper');
+      var deviceButtons = {
+        desktop: document.querySelector('.preview-controls button[title="Desktop"]'),
+        laptop: document.querySelector('.preview-controls button[title="Laptop"]'),
+        tablet: document.querySelector('.preview-controls button[title="Tablet"]'),
+        mobile: document.querySelector('.preview-controls button[title="Mobile"]')
+      };
+      var heartBtn = document.querySelector('.preview-controls button[title="Favorite"]');
+      var heartIcon = heartBtn ? heartBtn.querySelector('i') : null;
+      var buyBtn = document.querySelector('.preview-controls .btn-success');
+
+      // Configurable buy URL
+      var BUY_URL = window.PREVIEW_BUY_URL || 'https://colorlib.com';
+
+      function setDevice(device) {
+        // remove active from all
+        Object.values(deviceButtons).forEach(function(btn){ if(btn) btn.classList.remove('active'); });
+        // apply active
+        var btn = deviceButtons[device]; if (btn) btn.classList.add('active');
+
+        // apply wrapper width
+        if (!wrapper) return;
+        wrapper.style.transition = 'width 360ms ease, transform 360ms ease';
+        if (device === 'desktop') {
+          wrapper.style.width = '100%';
+          wrapper.style.maxWidth = '100%';
+          wrapper.style.boxShadow = 'none';
+        } else if (device === 'laptop') {
+          wrapper.style.width = '1200px';
+          wrapper.style.maxWidth = '1200px';
+          wrapper.style.boxShadow = '0 10px 30px rgba(0,0,0,.12)';
+        } else if (device === 'tablet') {
+          wrapper.style.width = '768px';
+          wrapper.style.maxWidth = '768px';
+          wrapper.style.boxShadow = '0 8px 24px rgba(0,0,0,.12)';
+        } else if (device === 'mobile') {
+          wrapper.style.width = '375px';
+          wrapper.style.maxWidth = '375px';
+          wrapper.style.boxShadow = '0 6px 18px rgba(0,0,0,.12)';
+        }
+        wrapper.style.margin = '0 auto';
+
+        // Persist
+        try { localStorage.setItem('preview_device', device); } catch(e){}
+      }
+
+      // Heart toggle
+      function setFavorite(active) {
+        if (!heartIcon) return;
+        if (active) {
+          heartIcon.classList.add('favorited');
+          heartIcon.style.color = '#ff6b6b';
+        } else {
+          heartIcon.classList.remove('favorited');
+          heartIcon.style.color = '';
+        }
+        try { localStorage.setItem('preview_favorite', active ? '1' : '0'); } catch(e){}
+      }
+
+      // Restore state from localStorage
+      try {
+        var savedDevice = localStorage.getItem('preview_device') || 'desktop';
+        setDevice(savedDevice);
+        var fav = localStorage.getItem('preview_favorite');
+        if (fav === '1') setFavorite(true);
+        var closed = localStorage.getItem('preview_closed');
+        if (closed === '1') {
+          var bar = document.getElementById('previewBar');
+          if (bar) { bar.style.display = 'none'; document.body.style.paddingTop = null; var nav = document.querySelector('.navbar.sticky-top'); if (nav) nav.style.top = '0'; }
+        }
+      } catch(e){}
+
+      // Device button listeners
+      if (deviceButtons.desktop) deviceButtons.desktop.addEventListener('click', function(){ setDevice('desktop'); });
+      if (deviceButtons.laptop) deviceButtons.laptop.addEventListener('click', function(){ setDevice('laptop'); });
+      if (deviceButtons.tablet) deviceButtons.tablet.addEventListener('click', function(){ setDevice('tablet'); });
+      if (deviceButtons.mobile) deviceButtons.mobile.addEventListener('click', function(){ setDevice('mobile'); });
+
+      // Heart listener
+      if (heartBtn) heartBtn.addEventListener('click', function(){ var isFav = heartIcon && heartIcon.classList.contains('favorited'); setFavorite(!isFav); });
+
+      // Buy listener
+      if (buyBtn) buyBtn.addEventListener('click', function(){ window.open(BUY_URL, '_blank'); });
+
+      var btn = document.getElementById('preview-close');
+      if (btn) {
+        btn.addEventListener('click', function (e) {
+          var bar = document.getElementById('previewBar');
+          if (bar) {
+            bar.style.display = 'none';
+            // remove body padding-top so navbar moves to top
+            document.body.style.paddingTop = null;
+            // also reset navbar sticky top
+            var nav = document.querySelector('.navbar.sticky-top');
+            if (nav) nav.style.top = '0';
+            try { localStorage.setItem('preview_closed', '1'); } catch(e){}
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>
